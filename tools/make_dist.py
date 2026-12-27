@@ -1,5 +1,5 @@
 "배포 묶음 dist/YumemiMCD_KR_v0.9 + zip. 검증: 원본 → xdelta 적용 → md5 = 빌드 결과"
-import sys,os,shutil,subprocess,hashlib,zipfile;sys.path.insert(0,'tools');import mdisc,build
+import sys,os,shutil,subprocess,hashlib,zipfile;sys.path.insert(0,'tools');sys.path.insert(1,'C:/claude/utils');import mdisc,build,readme_head
 VER='v0.9';NAME='YumemiMCD_KR_'+VER;X=r'C:\claude\utils\xdelta.exe';D='dist/'+NAME;O=mdisc.P;n=os.path.basename(O);x=NAME+'.xdelta'
 def md5(p):
     h=hashlib.md5()
@@ -8,12 +8,6 @@ def md5(p):
     return h.hexdigest().upper()
 R='''몽견관 이야기 (메가 CD 일본판) 한글 패치 {v}
 ============================================================
-
-2개의 트랙으로 이루어진 {n} 의
-트랙 1번에 패치하시면 됩니다.
-
-원본md5 : {o}
-패치md5 : {m}
 
 
 [ 적용 방법 ]
@@ -42,6 +36,7 @@ R='''몽견관 이야기 (메가 CD 일본판) 한글 패치 {v}
   - 원래 영어로 적힌 메뉴(NEW GAME·CONTINUE)와 스태프 롤은 원문 그대로입니다.
   - 이상한 곳이 있으면 알려 주세요.
 '''
+H=lambda m:readme_head.head([(2,n,1,md5(O),m)])   # 머릿글은 공용 양식
 shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 subprocess.run([X,'-e','-9','-f','-B','268435456','-s',O,build.OUT,f'{D}/{x}'],check=True);t='work/chk.bin';subprocess.run([X,'-d','-f','-B','268435456','-s',O,f'{D}/{x}',t],check=True);m=md5(t);os.remove(t);assert m==md5(build.OUT)
 bat=f'''@echo off
@@ -58,7 +53,7 @@ if errorlevel 1 (
 echo   완료: "{n[:-4]} [KR].bin"
 pause
 '''
-for f,s in(('readme.txt',R.format(v=VER,n=n,o=md5(O),m=m)),('한글패치_적용.bat',bat)): open(f'{D}/{f}','wb').write(s.replace('\n','\r\n').encode('cp949'))
+for f,s in(('readme.txt',H(m)+R.format(v=VER)),('한글패치_적용.bat',bat)): open(f'{D}/{f}','wb').write(s.replace('\n','\r\n').encode('cp949'))
 shutil.copy(X,D+'/xdelta.exe');z=f'dist/{NAME}.zip'
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as q:
     for f in sorted(os.listdir(D)): q.write(f'{D}/{f}',f'{NAME}/{f}')

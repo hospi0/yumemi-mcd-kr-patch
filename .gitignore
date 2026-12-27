@@ -8,4 +8,7 @@
 !docs/*.md
 !data/
 !data/*.txt
+!data/*.json
+!asm/
+!asm/*.s
 __pycache__/

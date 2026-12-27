@@ -75,6 +75,7 @@ def load():
 def film(b,L):
     st,_=mkg.scan(b); b=bytearray(b); crop=3 if any('/' in t for *_,t in L) else 1; a0,b1=L[0][0],L[-1][1]; bms=[band(t,crop+1) for *_,t in L]; n=0
     for i,s in enumerate(st):
+        if i==len(st)-1: continue   # 끝난 뒤 화면에 멈춰 남는 장면엔 자막을 두지 않음
         c=(i+.5)*DT
         if c<a0-DT or c>b1+DT/2: continue
         k=next((j for j,(x,y,_) in enumerate(L) if x<=c<y),None); f=bytes(b[s*2048:s*2048+20480]); b[s*2048:s*2048+20480]=compose(f,None if k is None else bms[k],crop); n+=1
